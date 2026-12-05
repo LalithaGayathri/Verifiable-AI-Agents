@@ -1,0 +1,84 @@
+{
+  "network": "isolated-hardhat",
+  "chainId": 31337,
+  "rpcUrl": "http://127.0.0.1:8598",
+  "deployedAt": "2026-11-14T14:04:32.541Z",
+  "contracts": {
+    "AgentRegistry": {
+      "address": "0x1f53e116c31f171e59f45f0752aec5d1f5aa3714",
+      "blockNumber": "721",
+      "txHash": "0x826aea3077155fe7eb25ee4f188de041d34fb7ca54bb91173b338788f93dcb90"
+    },
+    "PermissionManager": {
+      "address": "0xa31f4c0ef2935af25370d9ae275169ccd9793da3",
+      "blockNumber": "722",
+      "txHash": "0xa9adeca337951ce0179304af525aac4e01663c451fe6d2feffa66935320e66c9"
+    },
+    "AttenuationVerifier": {
+      "address": "0xf9c0bf1cfaab883adb95fed4cfd60133bffab18a",
+      "blockNumber": "723",
+      "txHash": "0xa2d7d8f2f0dda614d00caa6564d0ff2b98cb9bc17c33c15a71a24a27d20574ec"
+    },
+    "ActionLedger": {
+      "address": "0xb830887ee23d3f9ed8c27dbf7dcfe63037765475",
+      "blockNumber": "724",
+      "txHash": "0xbaf8a42edf38a0d3da4fbc5dcdbd78d05eed9b5df89692162698a1d872b089bc"
+    },
+    "ConsortiumGovernor": {
+      "address": "0x6f2e42bb4176e9a7352a8bf8886255be9f3d2d13",
+      "blockNumber": "725",
+      "txHash": "0x4ef725adfb7884d90bb8f1091d3853cf7a912380fc7137d59d4cb6c3e58b07d2"
+    }
+  },
+  "consortiumNodes": {
+    "user": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "vendor": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "payment": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "auditor": "0x976EA74026E726554dB657fA54763abd0C3a0aa9"
+  },
+  "agents": {
+    "RootAgent": {
+      "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "key": "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+      "type": 0
+    },
+    "ShoppingSubAgent": {
+      "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "key": "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a",
+      "type": 1
+    },
+    "VendorAgentA": {
+      "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "key": "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6",
+      "type": 2,
+      "name": "TechEquip Hub"
+    },
+    "VendorAgentB": {
+      "address": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "key": "0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a",
+      "type": 2,
+      "name": "OmniStore Retail"
+    },
+    "PaymentAgent": {
+      "address": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "key": "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba",
+      "type": 3
+    },
+    "Auditor": {
+      "address": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+      "key": "0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e",
+      "type": 4
+    },
+    "Admin": {
+      "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "key": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+      "type": 99
+    }
+  },
+  "rootCapability": {
+    "capabilityId": "0x01d289b564d334034b24fced1f761881eb625f3fd7d29325c33510431373318d",
+    "totalBudget": 1000000,
+    "maxPerPurchase": 50000,
+    "expiry": 1797257072
+  }
+}

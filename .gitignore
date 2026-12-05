@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Hardhat
+contracts/artifacts/
+contracts/cache/
+contracts/typechain/
+contracts/typechain-types/
+
+# Besu blockchain data (preserve node keys and configs, ignore LevelDB data)
+besu-network/nodes/**/DATABASE/
+besu-network/nodes/**/caches/
+besu-network/nodes/**/LOCK
+besu-network/nodes/**/LOG*
+besu-network/nodes/**/MANIFEST*
+besu-network/nodes/**/CURRENT
+besu-network/nodes/**/OPTIONS*
+besu-network/nodes/**/IDENTITY
+besu-network/nodes/**/0*.log
+besu-network/nodes/**/0*.ldb
+besu-network/data/
+
+# Environment
+.env.local

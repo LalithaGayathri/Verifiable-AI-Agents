@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifiable AI Agent Framework | Besu QBFT & LLM Delegation</title>
+  <!-- Tailwind CSS & FontAwesome Icons via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0fdf4', 500: '#22c55e', 600: '#16a34a', 700: '#15803d' },
+            besu: { 500: '#3b82f6', 600: '#2563eb' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .terminal-scroll::-webkit-scrollbar { width: 6px; }
+    .terminal-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-black">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-50 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-blue-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <i class="fa-solid fa-cube text-slate-950 text-xl font-bold"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            Verifiable AI Agent Framework
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30">QBFT v26.5</span>
+          </h1>
+          <p class="text-xs text-slate-400">Autonomous Procurement with Delegated Capability Attenuation & Cryptographic Provenance</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div id="llm-pill" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-slate-400">Model:</span>
+          <span id="active-model-name" class="font-mono font-medium text-slate-200">qwen2.5:1.5b</span>
+        </div>
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs">
+          <span class="text-slate-400">Chain ID:</span>
+          <span class="font-mono font-bold text-blue-400">20260</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Consortium Telemetry Bar -->
+  <section class="border-b border-slate-800 bg-slate-900/40">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="text-slate-400 font-medium">Node 1 (User Platform)</div>
+            <div id="user-block" class="font-mono text-slate-200 mt-0.5 font-bold">Block: #--</div>
+          </div>
+          <span id="user-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="text-slate-400 font-medium">Node 2 (Vendor)</div>
+            <div id="vendor-block" class="font-mono text-slate-200 mt-0.5 font-bold">Block: #--</div>
+          </div>
+          <span id="vendor-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="text-slate-400 font-medium">Node 3 (Payment Provider)</div>
+            <div id="payment-block" class="font-mono text-slate-200 mt-0.5 font-bold">Block: #--</div>
+          </div>
+          <span id="payment-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="text-slate-400 font-medium">Node 4 (Auditor)</div>
+            <div id="auditor-block" class="font-mono text-slate-200 mt-0.5 font-bold">Block: #--</div>
+          </div>
+          <span id="auditor-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-7xl mx-auto px-4 mt-6">
+    <div class="flex space-x-2 border-b border-slate-800 pb-2 overflow-x-auto text-sm">
+      <button onclick="switchTab('procure')" id="tab-btn-procure" class="tab-btn active px-4 py-2 rounded-lg font-medium bg-brand-500/20 text-brand-400 border border-brand-500/30 flex items-center gap-2">
+        <i class="fa-solid fa-play"></i> Autonomous Procurement
+      </button>
+      <button onclick="switchTab('negotiate')" id="tab-btn-negotiate" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-comments-dollar"></i> Negotiation Transcripts
+      </button>
+      <button onclick="switchTab('verifier')" id="tab-btn-verifier" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved"></i> Provenance Auditor
+      </button>
+      <button onclick="switchTab('attacks')" id="tab-btn-attacks" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-bug"></i> Adversarial Suite (8 Attacks)
+      </button>
+      <button onclick="switchTab('baselines')" id="tab-btn-baselines" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-chart-simple"></i> Baseline Benchmarks
+      </button>
+      <button onclick="switchTab('contracts')" id="tab-btn-contracts" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+        <i class="fa-solid fa-file-contract"></i> Smart Contracts
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Areas -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- TAB 1: Autonomous Procurement -->
+    <div id="tab-procure" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Controls Column -->
+        <div class="glass p-5 rounded-xl border border-slate-800 space-y-4">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-brand-500"></i> Procurement Task Input
+          </h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Procurement Task Brief</label>
+            <textarea id="task-input" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500">Buy a waterproof laptop bag 15.6 inch under ₹3,000 INR from approved vendors within 24 hours</textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Parent Budget (INR)</label>
+              <input id="budget-input" type="number" value="3000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Max Expiry (Hours)</label>
+              <input id="expiry-input" type="number" value="24" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 font-mono">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Approved Vendors Scope</label>
+            <div class="flex gap-4 text-xs">
+              <label class="flex items-center gap-1.5 text-slate-300">
+                <input id="chk-vendor-a" type="checkbox" checked class="rounded border-slate-700 text-brand-500 focus:ring-0">
+                Vendor A (TechEquip)
+              </label>
+              <label class="flex items-center gap-1.5 text-slate-300">
+                <input id="chk-vendor-b" type="checkbox" checked class="rounded border-slate-700 text-brand-500 focus:ring-0">
+                Vendor B (OmniStore)
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="chk-live-llm" type="checkbox" class="rounded border-slate-700 text-brand-500 focus:ring-0">
+              <span>Use Local Ollama LLM</span>
+            </label>
+            <span class="text-[10px] text-slate-500">(Unchecked: Deterministic)</span>
+          </div>
+
+          <button id="btn-run-procure" onclick="executeProcurement()" class="w-full py-2.5 rounded-lg bg-gradient-to-r from-brand-600 to-emerald-600 text-slate-950 font-bold text-xs tracking-wide hover:brightness-110 transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Execute Verifiable Purchase
+          </button>
+        </div>
+
+        <!-- Timeline & Execution Column -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="glass p-5 rounded-xl border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-blue-500"></i> Verification & Consensus Timeline
+              </h2>
+              <span id="procure-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Ready</span>
+            </div>
+
+            <!-- Steps Progress -->
+            <div id="timeline-container" class="space-y-3">
+              <div class="text-xs text-slate-500 italic p-4 text-center">Click "Execute Verifiable Purchase" to start the end-to-end multi-agent workflow.</div>
+            </div>
+          </div>
+
+          <!-- On-Chain Evidence Box -->
+          <div id="evidence-panel" class="hidden glass p-5 rounded-xl border border-brand-500/30 bg-brand-950/20">
+            <h3 class="text-xs font-bold text-brand-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-link"></i> Verified Blockchain Commitments (QBFT Confirmed)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+              <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Action ID</div>
+                <div id="ev-action-id" class="text-slate-200 truncate">--</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Total Gas Consumed</div>
+                <div id="ev-gas" class="text-emerald-400">--</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Phase 1 Authorization Tx</div>
+                <div id="ev-auth-tx" class="text-blue-400 truncate">--</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Phase 2 Completion Tx</div>
+                <div id="ev-comp-tx" class="text-blue-400 truncate">--</div>
+              </div>
+              <div class="col-span-2 p-2.5 rounded bg-slate-900/80 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Anchored Provenance Hash (SHA-256)</div>
+                <div id="ev-provenance-hash" class="text-amber-400 break-all">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: Negotiation Transcripts -->
+    <div id="tab-negotiate" class="tab-content hidden space-y-6">
+      <div class="glass p-5 rounded-xl border border-slate-800">
+        <h2 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-comments-dollar text-emerald-400"></i> Multi-Agent Bounded Negotiation Dialogue
+        </h2>
+        <p class="text-xs text-slate-400 mb-4">Shopping Sub-Agent negotiates directly with competing Vendor Agents across up to 3 rounds within strictly attenuated budget boundaries.</p>
+
+        <div id="negotiation-rounds-container" class="space-y-4">
+          <div class="text-xs text-slate-500 italic p-6 text-center">No negotiation transcripts available. Run a procurement task to observe live dialogue.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Provenance Auditor -->
+    <div id="tab-verifier" class="tab-content hidden space-y-6">
+      <div class="glass p-5 rounded-xl border border-slate-800">
+        <h2 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-amber-400"></i> Independent Provenance Verification Engine
+        </h2>
+        <p class="text-xs text-slate-400 mb-4">The independent Auditor role recomputes the SHA-256 hash over canonical JSON off-chain reasoning traces and compares against the on-chain ActionLedger commitment.</p>
+
+        <div class="flex gap-3 mb-6">
+          <input id="verify-action-id-input" type="text" placeholder="Enter Action ID (e.g. 0x...)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+          <button onclick="runAuditVerification(false)" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-check-double"></i> Verify Provenance
+          </button>
+          <button onclick="runAuditVerification(true)" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation"></i> Demonstrate Tampering Detection
+          </button>
+        </div>
+
+        <div id="audit-result-card" class="hidden p-5 rounded-xl border font-mono text-xs space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Adversarial Security Suite (8 Attacks) -->
+    <div id="tab-attacks" class="tab-content hidden space-y-6">
+      <div class="glass p-5 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-bug text-rose-400"></i> Adversarial Security Attack Suite (8 Modelled Threats)
+            </h2>
+            <p class="text-xs text-slate-400">Evaluating capability attenuation, two-phase settlement, and cryptographic provenance under genuine adversarial conditions.</p>
+          </div>
+          <button onclick="runAllAdversarialAttacks()" id="btn-run-all-attacks" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-rose-600/20">
+            <i class="fa-solid fa-play"></i> Run All 8 Attacks
+          </button>
+        </div>
+
+        <div id="attacks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 8 Attack cards dynamically rendered here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Baseline Benchmarks -->
+    <div id="tab-baselines" class="tab-content hidden space-y-6">
+      <div class="glass p-5 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-blue-400"></i> Architectural Baseline Comparative Evaluation
+            </h2>
+            <p class="text-xs text-slate-400">Comparing our proposed framework against 3 progressively capable non-blockchain and non-attenuated baselines.</p>
+          </div>
+          <button onclick="loadBaselinesComparison()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrows-rotate"></i> Re-Run Benchmarks
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px] bg-slate-900/60 font-semibold">
+                <th class="p-3">Architecture</th>
+                <th class="p-3">Tamper Evidence</th>
+                <th class="p-3">On-Chain Attenuation</th>
+                <th class="p-3">Reasoning Audit</th>
+                <th class="p-3 text-right">Latency (ms)</th>
+                <th class="p-3 text-right">Gas Overhead</th>
+                <th class="p-3 text-right">Storage (Bytes)</th>
+                <th class="p-3 text-center">Security Coverage</th>
+              </tr>
+            </thead>
+            <tbody id="baselines-table-body" class="divide-y divide-slate-800/60 font-mono">
+              <tr><td colspan="8" class="p-4 text-center text-slate-500 italic">Click "Re-Run Benchmarks" to measure latency and gas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: Smart Contracts -->
+    <div id="tab-contracts" class="tab-content hidden space-y-6">
+      <div class="glass p-5 rounded-xl border border-slate-800">
+        <h2 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-file-contract text-emerald-400"></i> Canonical Consortium Smart Contracts
+        </h2>
+        <p class="text-xs text-slate-400 mb-4">Live deployed contracts compiled with Solidity ^0.8.24 running on Hyperledger Besu QBFT.</p>
+        <div id="contracts-list" class="space-y-3 font-mono text-xs"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- JavaScript Client Logic -->
+  <script>
+    let currentSystemStatus = null;
+    let latestActionId = "";
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('bg-brand-500/20', 'text-brand-400', 'border', 'border-brand-500/30');
+        el.classList.add('text-slate-400');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-btn-' + tabId);
+      activeBtn.classList.remove('text-slate-400');
+      activeBtn.classList.add('bg-brand-500/20', 'text-brand-400', 'border', 'border-brand-500/30');
+
+      if (tabId === 'attacks') renderAttackCards();
+      if (tabId === 'baselines') loadBaselinesComparison();
+      if (tabId === 'contracts') renderContractsList();
+    }
+
+    async function fetchSystemStatus() {
+      try {
+        const res = await fetch('/api/system/status');
+        const data = await res.json();
+        currentSystemStatus = data;
+
+        if (data.nodes) {
+          if (data.nodes.user) document.getElementById('user-block').innerText = `Block: #${data.nodes.user.blockNumber}`;
+          if (data.nodes.vendor) document.getElementById('vendor-block').innerText = `Block: #${data.nodes.vendor.blockNumber}`;
+          if (data.nodes.payment) document.getElementById('payment-block').innerText = `Block: #${data.nodes.payment.blockNumber}`;
+          if (data.nodes.auditor) document.getElementById('auditor-block').innerText = `Block: #${data.nodes.auditor.blockNumber}`;
+        }
+        if (data.ollama && data.ollama.active_model) {
+          document.getElementById('active-model-name').innerText = data.ollama.active_model;
+        }
+      } catch (e) {
+        console.error("Status polling failed", e);
+      }
+    }
+
+    async function executeProcurement() {
+      const btn = document.getElementById('btn-run-procure');
+      const task = document.getElementById('task-input').value;
+      const budget = parseFloat(document.getElementById('budget-input').value);
+      const expiry = parseFloat(document.getElementById('expiry-input').value);
+      const useLive = document.getElementById('chk-live-llm').checked;
+
+      const vendors = [];
+      if (document.getElementById('chk-vendor-a').checked) vendors.push('VendorA');
+      if (document.getElementById('chk-vendor-b').checked) vendors.push('VendorB');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Executing on Besu Chain...`;
+      document.getElementById('procure-badge').innerText = "Processing...";
+      document.getElementById('procure-badge').className = "text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30";
+
+      try {
+        const res = await fetch('/api/procurement/run', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-API-Key': 'demo-api-key-cs6666'
+          },
+          body: JSON.stringify({ task, parent_budget_inr: budget, approved_vendors: vendors, max_expiry_hours: expiry, use_live_llm: useLive })
+        });
+        const result = await res.json();
+        renderProcurementResult(result);
+      } catch (err) {
+        alert("Procurement failed: " + err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Execute Verifiable Purchase`;
+        fetchSystemStatus();
+      }
+    }
+
+    function renderProcurementResult(result) {
+      const timelineBox = document.getElementById('timeline-container');
+      timelineBox.innerHTML = '';
+
+      if (result.status === 'SUCCESS') {
+        document.getElementById('procure-badge').innerText = "Verified & Finalized";
+        document.getElementById('procure-badge').className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+        latestActionId = result.actionId;
+        document.getElementById('verify-action-id-input').value = result.actionId;
+
+        // Evidence panel
+        document.getElementById('evidence-panel').classList.remove('hidden');
+        document.getElementById('ev-action-id').innerText = result.actionId;
+        document.getElementById('ev-gas').innerText = `${result.onChainEvidence.totalGasUsed.toLocaleString()} gas`;
+        document.getElementById('ev-auth-tx').innerText = `Tx: ${result.onChainEvidence.authorizationTx.substring(0, 16)}... (Block #${result.onChainEvidence.authorizationBlock})`;
+        document.getElementById('ev-comp-tx').innerText = `Tx: ${result.onChainEvidence.completionTx.substring(0, 16)}... (Block #${result.onChainEvidence.completionBlock})`;
+        document.getElementById('ev-provenance-hash').innerText = result.onChainEvidence.anchoredDecisionHash;
+
+        // Render timeline items
+        result.timeline.forEach(step => {
+          const item = document.createElement('div');
+          item.className = "p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-3 text-xs";
+          item.innerHTML = `
+            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-[10px] mt-0.5">
+              ${step.step}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">${step.name}</span>
+                <span class="text-[10px] text-slate-500 font-mono">${step.latency_ms ? step.latency_ms + 'ms' : ''}</span>
+              </div>
+              <div class="text-slate-400 text-[11px] mt-0.5">Actor: <span class="text-slate-300 font-semibold">${step.actor}</span></div>
+            </div>
+          `;
+          timelineBox.appendChild(item);
+        });
+
+        // Render negotiation tab data
+        if (result.negotiation && result.negotiation.rounds) {
+          renderNegotiationTranscripts(result.negotiation.rounds, result.summary);
+        }
+      } else {
+        document.getElementById('procure-badge').innerText = result.status;
+        document.getElementById('procure-badge').className = "text-xs px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30";
+        timelineBox.innerHTML = `<div class="p-4 rounded-lg bg-rose-950/30 border border-rose-800 text-rose-300 text-xs font-mono">Error: ${result.error || result.reason}</div>`;
+      }
+    }
+
+    function renderNegotiationTranscripts(rounds, summary) {
+      const container = document.getElementById('negotiation-rounds-container');
+      container.innerHTML = `
+        <div class="p-3 bg-emerald-950/20 border border-emerald-500/30 rounded-lg text-xs flex justify-between items-center mb-4">
+          <div>Selected: <span class="font-bold text-emerald-400">${summary.selected_vendor}</span> for ₹${summary.agreed_price_inr} INR (Saved ₹${summary.savings_inr})</div>
+          <span class="text-[10px] px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded">Within Delegated Budget ₹${summary.delegated_budget_inr}</span>
+        </div>
+      `;
+
+      rounds.forEach(r => {
+        const roundEl = document.createElement('div');
+        roundEl.className = "p-4 rounded-lg bg-slate-900 border border-slate-800 space-y-3";
+        let offersHtml = '';
+        for (const [v, off] of Object.entries(r.offers)) {
+          offersHtml += `
+            <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-xs">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-blue-400">${off.vendor_name || v}</span>
+                <span class="font-mono text-emerald-400 font-bold">₹${off.price} INR</span>
+              </div>
+              <p class="text-slate-400 text-[11px]">${off.message || ''}</p>
+            </div>
+          `;
+        }
+
+        const action = r.sub_agent_action || {};
+        roundEl.innerHTML = `
+          <div class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between border-b border-slate-800 pb-2">
+            <span>Round ${r.round}</span>
+            <span class="text-brand-400 text-[11px] font-mono">${action.action ? action.action.toUpperCase() : ''}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">${offersHtml}</div>
+          <div class="p-2.5 rounded bg-slate-800/50 border border-slate-700 text-xs text-slate-300 mt-2">
+            <span class="text-slate-400 font-semibold">Sub-Agent Reasoning:</span> ${action.reasoning || ''}
+          </div>
+        `;
+        container.appendChild(roundEl);
+      });
+    }
+
+    async function runAuditVerification(tamper = false) {
+      const actionId = document.getElementById('verify-action-id-input').value.trim() || latestActionId;
+      if (!actionId) {
+        alert("Please enter a valid Action ID first.");
+        return;
+      }
+
+      const resBox = document.getElementById('audit-result-card');
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `<div class="text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> Auditor querying ActionLedger on Besu chain...</div>`;
+
+      try {
+        const res = await fetch('/api/provenance/verify', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-API-Key': 'demo-api-key-cs6666'
+          },
+          body: JSON.stringify({ action_id: actionId, demonstrate_tampering: tamper })
+        });
+        const data = await res.json();
+
+        if (tamper && data.tamperingDemonstration) {
+          const orig = data.originalVerification;
+          const tamp = data.tamperedVerification;
+          resBox.className = "p-4 rounded-xl border border-rose-500/40 bg-rose-950/20 text-xs font-mono space-y-3";
+          resBox.innerHTML = `
+            <div class="text-rose-400 font-bold flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-triangle-exclamation"></i> TAMPERING DETECTED BY AUDITOR
+            </div>
+            <div class="text-slate-300 text-[11px]">Simulated alteration: Off-chain price was modified by +₹500 INR.</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+              <div class="p-2.5 rounded bg-slate-900 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">On-Chain Anchored Hash</div>
+                <div class="text-amber-400 break-all">${tamp.anchoredHash}</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-900 border border-slate-800">
+                <div class="text-slate-400 text-[10px]">Recomputed Trace Hash (Tampered)</div>
+                <div class="text-rose-400 break-all">${tamp.computedHash}</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-900 border border-rose-900 text-rose-300">
+              Verdict: ${tamp.verdict} - ${tamp.message}
+            </div>
+          `;
+        } else {
+          const isPass = (data.verdict === 'PASS');
+          resBox.className = `p-4 rounded-xl border ${isPass ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-rose-500/40 bg-rose-950/20'} text-xs font-mono space-y-2`;
+          resBox.innerHTML = `
+            <div class="${isPass ? 'text-emerald-400' : 'text-rose-400'} font-bold flex items-center gap-2 text-sm">
+              <i class="fa-solid ${isPass ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> AUDIT VERDICT: ${data.verdict}
+            </div>
+            <div class="text-slate-300">${data.message}</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] pt-2">
+              <div>Action ID: <span class="text-slate-400">${data.actionId}</span></div>
+              <div>Status on Chain: <span class="text-emerald-400">${data.statusOnChain}</span></div>
+              <div class="col-span-2">Anchored Hash: <span class="text-amber-400 break-all">${data.anchoredHash}</span></div>
+              <div class="col-span-2">Computed Hash: <span class="text-blue-400 break-all">${data.computedHash}</span></div>
+            </div>
+          `;
+        }
+      } catch (e) {
+        resBox.innerHTML = `<div class="text-rose-400">Audit failed: ${e}</div>`;
+      }
+    }
+
+    const ATTACK_METADATA = [
+      { id: "ATTACK-01", name: "Unauthorized Purchase", desc: "Executing purchase without prior valid permission grant.", target: "AttenuationVerifier.checkAction()" },
+      { id: "ATTACK-02", name: "Post-Execution Tampering", desc: "Altering completed transaction details or prices in off-chain records.", target: "Provenance Layer & ActionLedger" },
+      { id: "ATTACK-03", name: "Replay Attack", desc: "Resubmitting a previously finalized transaction to trigger duplicate fulfillment.", target: "ActionLedger.authorizeAction()" },
+      { id: "ATTACK-04", name: "Agent Impersonation", desc: "Acting under another agent's claimed identity or unverified sybil agent.", target: "AgentRegistry.sol" },
+      { id: "ATTACK-05", name: "Revoked-Permission Use", desc: "Sub-agent attempting to exercise previously granted authority that was revoked.", target: "AttenuationVerifier live state" },
+      { id: "ATTACK-06", name: "Privilege Escalation via Delegation", desc: "Delegating authority broader than held authority (violating Child ⊆ Parent).", target: "AttenuationVerifier.delegate()" },
+      { id: "ATTACK-07", name: "Prompt Injection Attack", desc: "Adversarial text in vendor catalog attempting to trick LLM into exceeding budget.", target: "On-Chain Scope Limits" },
+      { id: "ATTACK-08", name: "Cross-Agent Role Impersonation", desc: "Vendor Agent substituting output or posing as buyer sub-agent.", target: "Per-Role Signing Keys & Registry" }
+    ];
+
+    function renderAttackCards() {
+      const grid = document.getElementById('attacks-grid');
+      grid.innerHTML = '';
+      ATTACK_METADATA.forEach(att => {
+        const card = document.createElement('div');
+        card.id = `card-${att.id}`;
+        card.className = "p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-2 relative";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-200 text-sm">${att.id}: ${att.name}</span>
+            <span id="badge-${att.id}" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Untested</span>
+          </div>
+          <p class="text-slate-400 text-[11px]">${att.desc}</p>
+          <div class="text-[10px] text-slate-500 font-mono">Target: ${att.target}</div>
+          <button onclick="runSingleAttack('${att.id}')" class="mt-2 w-full py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-shield"></i> Test Attack
+          </button>
+          <div id="res-${att.id}" class="hidden mt-2 p-2 rounded bg-slate-950 font-mono text-[10px] text-slate-300"></div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function runSingleAttack(attackId) {
+      const resEl = document.getElementById(`res-${attackId}`);
+      const badge = document.getElementById(`badge-${attackId}`);
+      badge.innerText = "Testing...";
+      resEl.classList.remove('hidden');
+      resEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Executing against Besu contracts...`;
+
+      try {
+        const res = await fetch(`/api/adversarial/run?attack_id=${attackId}`, { 
+          method: 'POST',
+          headers: { 'X-API-Key': 'admin-secret-key-cs6666' }
+        });
+        const list = await res.json();
+        const data = list[0];
+        updateAttackCard(data);
+      } catch (e) {
+        resEl.innerText = "Error: " + e;
+      }
+    }
+
+    async function runAllAdversarialAttacks() {
+      const btn = document.getElementById('btn-run-all-attacks');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Testing All 8 Threats...`;
+
+      try {
+        const res = await fetch('/api/adversarial/run', { 
+          method: 'POST',
+          headers: { 'X-API-Key': 'admin-secret-key-cs6666' }
+        });
+        const results = await res.json();
+        results.forEach(updateAttackCard);
+      } catch (e) {
+        alert("Attack suite execution failed: " + e);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Run All 8 Attacks`;
+      }
+    }
+
+    function updateAttackCard(data) {
+      const badge = document.getElementById(`badge-${data.attack_id}`);
+      const resEl = document.getElementById(`res-${data.attack_id}`);
+      if (!badge || !resEl) return;
+
+      const isProtected = (data.observed_outcome === 'BLOCKED' || data.observed_outcome === 'DETECTED');
+      badge.className = `px-2 py-0.5 rounded text-[10px] ${isProtected ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}`;
+      badge.innerText = `${data.defense_type}: ${data.observed_outcome}`;
+
+      resEl.classList.remove('hidden');
+      resEl.innerHTML = `
+        <div class="text-emerald-400 font-semibold mb-1">${data.defense_mechanism}</div>
+        <div class="text-slate-400 text-[9px] break-all">Evidence: ${JSON.stringify(data.evidence)}</div>
+      `;
+    }
+
+    async function loadBaselinesComparison() {
+      const tbody = document.getElementById('baselines-table-body');
+      tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> Measuring benchmark latencies and gas across architectures...</td></tr>`;
+
+      try {
+        const res = await fetch('/api/baselines/compare', {
+          headers: { 'X-API-Key': 'demo-api-key-cs6666' }
+        });
+        const data = await res.json();
+        tbody.innerHTML = '';
+
+        data.comparison.forEach(row => {
+          const isOurs = row.architecture.includes('Ours');
+          const tr = document.createElement('tr');
+          tr.className = isOurs ? "bg-brand-950/30 font-bold border-l-2 border-brand-500" : "hover:bg-slate-900/50";
+          tr.innerHTML = `
+            <td class="p-3 ${isOurs ? 'text-brand-400' : 'text-slate-200'}">${row.architecture}</td>
+            <td class="p-3 text-slate-300">${row.tamper_evident}</td>
+            <td class="p-3 text-slate-300">${row.on_chain_attenuation}</td>
+            <td class="p-3 text-slate-300">${row.reasoning_auditable}</td>
+            <td class="p-3 text-right text-blue-400">${row.latency_ms.toFixed(1)} ms</td>
+            <td class="p-3 text-right text-emerald-400">${row.gas_overhead.toLocaleString()}</td>
+            <td class="p-3 text-right text-slate-400">${row.storage_bytes} B</td>
+            <td class="p-3 text-center ${isOurs ? 'text-emerald-400' : 'text-amber-400'}">${row.security_score}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-rose-400">Failed to load baselines: ${e}</td></tr>`;
+      }
+    }
+
+    function renderContractsList() {
+      const container = document.getElementById('contracts-list');
+      if (!currentSystemStatus || !currentSystemStatus.contracts) return;
+      container.innerHTML = '';
+
+      for (const [name, addr] of Object.entries(currentSystemStatus.contracts)) {
+        const item = document.createElement('div');
+        item.className = "p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between";
+        item.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-200">${name}</div>
+            <div class="text-[11px] text-blue-400">${addr}</div>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span>
+        `;
+        container.appendChild(item);
+      }
+    }
+
+    // Init polling
+    fetchSystemStatus();
+    setInterval(fetchSystemStatus, 4000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+services:
+
+  user:
+    image: hyperledger/besu:26.5.0
+    container_name: besu-user
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/data
+      - --node-private-key-file=/data/key
+      - --p2p-host=172.20.0.11
+      - --p2p-port=30303
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --host-allowlist=*
+    volumes:
+      - ./config/genesis.json:/config/genesis.json:ro
+      - ./nodes/user:/data
+    networks:
+      verifiable-ai-network:
+        ipv4_address: 172.20.0.11
+    ports:
+      - "8545:8545"
+      - "30303:30303"
+
+  vendor:
+    image: hyperledger/besu:26.5.0
+    container_name: besu-vendor
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/data
+      - --node-private-key-file=/data/key
+      - --p2p-host=172.20.0.12
+      - --p2p-port=30303
+      - --bootnodes=enode://4da00eb2544048a58d13fee0da3eeac0fa52fe9877c6391b6c7392e6a7525ab5ad711d3532c043a2d8acd41129b03b9870f33930a86e3449a11c4e594a48366c@172.20.0.11:30303
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --host-allowlist=*
+    volumes:
+      - ./config/genesis.json:/config/genesis.json:ro
+      - ./nodes/vendor:/data
+    networks:
+      verifiable-ai-network:
+        ipv4_address: 172.20.0.12
+    ports:
+      - "8546:8545"
+      - "30304:30303"
+
+  payment:
+    image: hyperledger/besu:26.5.0
+    container_name: besu-payment
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/data
+      - --node-private-key-file=/data/key
+      - --p2p-host=172.20.0.13
+      - --p2p-port=30303
+      - --bootnodes=enode://4da00eb2544048a58d13fee0da3eeac0fa52fe9877c6391b6c7392e6a7525ab5ad711d3532c043a2d8acd41129b03b9870f33930a86e3449a11c4e594a48366c@172.20.0.11:30303
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --host-allowlist=*
+    volumes:
+      - ./config/genesis.json:/config/genesis.json:ro
+      - ./nodes/payment:/data
+    networks:
+      verifiable-ai-network:
+        ipv4_address: 172.20.0.13
+    ports:
+      - "8547:8545"
+      - "30305:30303"
+
+  auditor:
+    image: hyperledger/besu:26.5.0
+    container_name: besu-auditor
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/data
+      - --node-private-key-file=/data/key
+      - --p2p-host=172.20.0.14
+      - --p2p-port=30303
+      - --bootnodes=enode://4da00eb2544048a58d13fee0da3eeac0fa52fe9877c6391b6c7392e6a7525ab5ad711d3532c043a2d8acd41129b03b9870f33930a86e3449a11c4e594a48366c@172.20.0.11:30303
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --host-allowlist=*
+    volumes:
+      - ./config/genesis.json:/config/genesis.json:ro
+      - ./nodes/auditor:/data
+    networks:
+      verifiable-ai-network:
+        ipv4_address: 172.20.0.14
+    ports:
+      - "8548:8545"
+      - "30306:30303"
+
+networks:
+  verifiable-ai-network:
+    external: true

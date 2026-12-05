@@ -1,0 +1,93 @@
+{
+  "network": "besu-qbft",
+  "chainId": 20260,
+  "deployedAt": "2026-11-14T11:12:00.317Z",
+  "deployer": "0x3BA5c3725b0AFa185764e9Fc2C725fcD589a994C",
+  "contracts": {
+    "AgentRegistry": {
+      "address": "0x1222ca1263dc17a745d77c4a2ae8b838f22c5829",
+      "blockNumber": "27110",
+      "txHash": "0x777dbf5a52893b43a06741eca6623776618d2748e6cc160db2d4cec93a1b7f54",
+      "gasUsed": "1020776",
+      "bytecodeSize": 4375,
+      "artifact": "contracts/artifacts/contracts/AgentRegistry.sol/AgentRegistry.json",
+      "sourceSha256": "f2b3379bca4017511c5ae3f542e4a5cc04a9e93717a7eee96b69dee9ee64e47f"
+    },
+    "ConsortiumGovernor": {
+      "address": "0xbab429361970bd97abdd82852ea372feca9da008",
+      "blockNumber": "27111",
+      "txHash": "0xaff6266f4f246eeca4f734598b0c0ddc2f6916d8acecf24758fc0e2a77250b59",
+      "gasUsed": "1086100",
+      "bytecodeSize": 3660,
+      "artifact": "contracts/artifacts/contracts/ConsortiumGovernor.sol/ConsortiumGovernor.json",
+      "sourceSha256": "2587febde6ec2cd2e49057cd7bb4ada25698f579b1b0467d7755a0f7e2a13e73"
+    },
+    "PermissionManager": {
+      "address": "0x32b2453b421f45e2831d9d16013d902ae80e7c6d",
+      "blockNumber": "27113",
+      "txHash": "0x45e0a66a5fc02841a413aec030ea296dc8371de0be55a861945e184a205f78f4",
+      "gasUsed": "418826",
+      "bytecodeSize": 1695,
+      "artifact": "contracts/artifacts/contracts/PermissionManager.sol/PermissionManager.json",
+      "sourceSha256": "5a37a25a78931f3568670e66e2c95725ff22bea0f273f378558371f7244f6cc0"
+    },
+    "AttenuationVerifier": {
+      "address": "0x862e692b12aa2bd29adf6ffc6e107fe1062f3b22",
+      "blockNumber": "27115",
+      "txHash": "0xefa4723b9a9d138cd724d84996b5f1de1b45943b274400c0cbdb140f8c02c45b",
+      "gasUsed": "2957303",
+      "bytecodeSize": 13342,
+      "artifact": "contracts/artifacts/contracts/AttenuationVerifier.sol/AttenuationVerifier.json",
+      "sourceSha256": "a0787534087a0ca12b54c5dbe3c60a3feab9b97276dbcc1a4eb7d874354bc8e6"
+    },
+    "ActionLedger": {
+      "address": "0x6287d82cf647cd999886d2c392fd2419744af479",
+      "blockNumber": "27117",
+      "txHash": "0x7289cbfd86476f092c1b77cc0f46408545d50a8ea2d5061ef5f7621a1af4aa8b",
+      "gasUsed": "1778180",
+      "bytecodeSize": 7865,
+      "artifact": "contracts/artifacts/contracts/ActionLedger.sol/ActionLedger.json",
+      "sourceSha256": "9347f84c42bae42ba30eda838b8146ed6ac578fbc7f9dd52da02748b7017ccf0"
+    }
+  },
+  "consortiumNodes": {
+    "user": "0x79b609834e65c356a3e5ac5313b074dde2364935",
+    "vendor": "0x8661fbc243649cedbfac202af6d5090b923560ea",
+    "payment": "0xbee07c885782fb1fc67229b0bdbe34a13bae8141",
+    "auditor": "0xfdd796282b20c6798e4b069e1b856ab1389178ba"
+  },
+  "agents": {
+    "RootAgent": {
+      "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+      "type": 0
+    },
+    "ShoppingSubAgent": {
+      "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+      "type": 1
+    },
+    "VendorAgentA": {
+      "address": "0xe78A664c3cff02b383591D668280f5638517e0D5",
+      "type": 2,
+      "name": "TechEquip Hub"
+    },
+    "VendorAgentB": {
+      "address": "0x861152537C027C9b8f68c996941Cc13FFf460874",
+      "type": 2,
+      "name": "OmniStore Retail"
+    },
+    "PaymentAgent": {
+      "address": "0xb6CA15873638109Ed50A35661D75455C6Ed29108",
+      "type": 3
+    },
+    "Auditor": {
+      "address": "0x634920838cfd5bCaF5A87f65cbeA20b90c5a515F",
+      "type": 4
+    }
+  },
+  "rootCapability": {
+    "capabilityId": "0x01d289b564d334034b24fced1f761881eb625f3fd7d29325c33510431373318d",
+    "totalBudget": 1000000,
+    "maxPerPurchase": 50000,
+    "expiry": 1797246712
+  }
+}
